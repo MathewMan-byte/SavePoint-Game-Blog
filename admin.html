@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SavePoint — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel = "stylesheet" href = "admin.css">
+  </head>
+ <body>
+
+<!-- ── LOGIN ── -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo"><span class="dot"></span> SavePoint</div>
+    <div class="login-sub">Admin access only.</div>
+    <label class="login-label">Password</label>
+    <input type="password" class="login-input" id="login-password" placeholder="Enter password" onkeydown="if(event.key==='Enter') doLogin()"/>
+    <button class="login-btn" onclick="doLogin()">Enter &rarr;</button>
+    <div class="login-error" id="login-error">Wrong password. Try again.</div>
+  </div>
+</div>
+
+<!-- ── ADMIN PANEL ── -->
+<div id="admin-panel">
+
+  <nav class="admin-nav">
+    <div class="admin-logo">
+      <span class="dot"></span> SavePoint <span>/ admin</span>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">Log out</button>
+  </nav>
+
+  <div class="admin-body">
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('reviews')">Reviews</button>
+      <button class="tab-btn" onclick="switchTab('deepdives')">Deep Dives</button>
+    </div>
+
+    <!-- ══ REVIEWS TAB ══ -->
+    <div class="tab-panel active" id="tab-reviews">
+
+      <!-- Add form -->
+      <div class="form-section">
+        <div class="form-section-title">Add New Review</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Title *</label>
+            <input type="text" id="r-title" placeholder="e.g. Hollow Knight" oninput="autoSlug('r')"/>
+          </div>
+          <div class="form-group">
+            <label>Slug *</label>
+            <input type="text" id="r-slug" placeholder="e.g. hollow-knight-review"/>
+            <div class="slug-hint" id="r-slug-hint"></div>
+          </div>
+        </div>
+
+        <div class="form-row single">
+          <div class="form-group">
+            <label>Subtitle *</label>
+            <input type="text" id="r-subtitle" placeholder="One-line summary shown in the list"/>
+          </div>
+        </div>
+
+        <div class="form-row triple">
+          <div class="form-group">
+            <label>Score *</label>
+            <select id="r-score">
+              <option value="S">S — All-Timer</option>
+              <option value="A">A — Excellent</option>
+              <option value="B" selected>B — Good</option>
+              <option value="C">C — Average</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tag Style</label>
+            <select id="r-tagstyle">
+              <option value="light" selected>Light (dark text)</option>
+              <option value="dark">Dark (light text)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Read Time (min) *</label>
+            <input type="number" id="r-readtime" placeholder="8" min="1" max="60"/>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Thumbnail Image URL</label>
+            <input type="text" id="r-image" placeholder="https://images.unsplash.com/...?w=200&q=80"/>
+          </div>
+          <div class="form-group">
+            <label>Full Image URL</label>
+            <input type="text" id="r-imagefull" placeholder="https://images.unsplash.com/...?w=800&q=80"/>
+          </div>
+        </div>
+
+        <div class="form-row single">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="text" id="r-date" placeholder="e.g. Apr 21, 2026"/>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0.5rem;">
+          <label>Body (HTML) *</label>
+          <div class="body-toolbar">
+            <button class="toolbar-btn" onclick="insertTag('r-body','<p>','</p>')">P</button>
+            <button class="toolbar-btn" onclick="insertTag('r-body','<h3>','</h3>')">H3</button>
+            <button class="toolbar-btn" onclick="insertTag('r-body','<strong>','</strong>')"><b>B</b></button>
+            <button class="toolbar-btn" onclick="insertTag('r-body','<em>','</em>')"><i>I</i></button>
+            <button class="toolbar-btn" onclick="insertVerdict('r-body')">+ Verdict</button>
+          </div>
+          <label class="preview-toggle">
+            <input type="checkbox" id="r-preview-toggle" onchange="togglePreview('r')"/> Preview
+          </label>
+          <textarea class="body-field" id="r-body" placeholder="<p>Your review content here...</p>&#10;<h3>Section Title</h3>&#10;<p>More content...</p>"></textarea>
+          <div class="body-preview" id="r-body-preview"></div>
+        </div>
+
+        <div class="submit-row">
+          <button class="submit-btn" id="r-submit-btn" onclick="submitReview()">Publish Review</button>
+          <button class="reset-btn" onclick="resetForm('r')">Clear</button>
+          <span class="status-msg" id="r-status"></span>
+        </div>
+      </div>
+
+      <!-- Existing reviews -->
+      <div class="form-section">
+        <div class="form-section-title">Existing Reviews</div>
+        <div class="entries-header">
+          <span class="entries-count" id="r-count">Loading...</span>
+          <button class="toolbar-btn" onclick="loadReviewsList()">↻ Refresh</button>
+        </div>
+        <div id="r-list"><div class="loading-list">Loading entries...</div></div>
+      </div>
+
+    </div><!-- /tab-reviews -->
+
+    <!-- ══ DEEP DIVES TAB ══ -->
+    <div class="tab-panel" id="tab-deepdives">
+
+      <!-- Add form -->
+      <div class="form-section">
+        <div class="form-section-title">Add New Deep Dive</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Title *</label>
+            <input type="text" id="d-title" placeholder="e.g. Why Dark Souls Works" oninput="autoSlug('d')"/>
+          </div>
+          <div class="form-group">
+            <label>Slug *</label>
+            <input type="text" id="d-slug" placeholder="e.g. why-dark-souls-works"/>
+            <div class="slug-hint" id="d-slug-hint"></div>
+          </div>
+        </div>
+
+        <div class="form-row single">
+          <div class="form-group">
+            <label>Subtitle *</label>
+            <input type="text" id="d-subtitle" placeholder="One-line summary shown in the list"/>
+          </div>
+        </div>
+
+        <div class="form-row triple">
+          <div class="form-group">
+            <label>Type *</label>
+            <select id="d-tag">
+              <option value="Deep Dive">Deep Dive</option>
+              <option value="Essay">Essay</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tag Style</label>
+            <select id="d-tagstyle">
+              <option value="light" selected>Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Read Time (min) *</label>
+            <input type="number" id="d-readtime" placeholder="12" min="1" max="60"/>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Thumbnail Image URL</label>
+            <input type="text" id="d-image" placeholder="https://images.unsplash.com/...?w=200&q=80"/>
+          </div>
+          <div class="form-group">
+            <label>Full Image URL</label>
+            <input type="text" id="d-imagefull" placeholder="https://images.unsplash.com/...?w=800&q=80"/>
+          </div>
+        </div>
+
+        <div class="form-row single">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="text" id="d-date" placeholder="e.g. Apr 21, 2026"/>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0.5rem;">
+          <label>Body (HTML) *</label>
+          <div class="body-toolbar">
+            <button class="toolbar-btn" onclick="insertTag('d-body','<p>','</p>')">P</button>
+            <button class="toolbar-btn" onclick="insertTag('d-body','<h3>','</h3>')">H3</button>
+            <button class="toolbar-btn" onclick="insertTag('d-body','<strong>','</strong>')"><b>B</b></button>
+            <button class="toolbar-btn" onclick="insertTag('d-body','<em>','</em>')"><i>I</i></button>
+            <button class="toolbar-btn" onclick="insertVerdict('d-body')">+ Verdict</button>
+          </div>
+          <label class="preview-toggle">
+            <input type="checkbox" id="d-preview-toggle" onchange="togglePreview('d')"/> Preview
+          </label>
+          <textarea class="body-field" id="d-body" placeholder="<p>Your content here...</p>&#10;<h3>Section Title</h3>&#10;<p>More content...</p>"></textarea>
+          <div class="body-preview" id="d-body-preview"></div>
+        </div>
+
+        <div class="submit-row">
+          <button class="submit-btn" id="d-submit-btn" onclick="submitDive()">Publish Deep Dive</button>
+          <button class="reset-btn" onclick="resetForm('d')">Clear</button>
+          <span class="status-msg" id="d-status"></span>
+        </div>
+      </div>
+
+      <!-- Existing deep dives -->
+      <div class="form-section">
+        <div class="form-section-title">Existing Deep Dives</div>
+        <div class="entries-header">
+          <span class="entries-count" id="d-count">Loading...</span>
+          <button class="toolbar-btn" onclick="loadDivesList()">↻ Refresh</button>
+        </div>
+        <div id="d-list"><div class="loading-list">Loading entries...</div></div>
+      </div>
+
+    </div><!-- /tab-deepdives -->
+
+  </div><!-- /admin-body -->
+</div><!-- /admin-panel -->
+
+<!-- Confirm delete overlay -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3>Delete entry?</h3>
+    <p id="confirm-msg">This will permanently remove this entry from the database.</p>
+    <div class="confirm-actions">
+      <button class="confirm-yes" id="confirm-yes-btn">Yes, delete</button>
+      <button class="confirm-no" onclick="closeConfirm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── CONFIG ──
+  const SUPABASE_URL     = 'https://ehwaashmadacaooqnmvg.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVod2Fhc2htYWRhY2Fvb3FubXZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY3MzcxOTYsImV4cCI6MjA5MjMxMzE5Nn0.7_pEpyMtaT-S5AaBghu_6yDVRpjQBDqppU7bLO_ivio';
+
+  // ── Change this to whatever password you want ──
+  const ADMIN_PASSWORD = 'savepoint2026';
+
+  // ── LOGIN ──
+  function doLogin() {
+    const pw = document.getElementById('login-password').value;
+    if (pw === ADMIN_PASSWORD) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('admin-panel').style.display = 'block';
+      setTodayDate();
+      loadReviewsList();
+      loadDivesList();
+    } else {
+      const err = document.getElementById('login-error');
+      err.style.display = 'block';
+      setTimeout(() => err.style.display = 'none', 3000);
+    }
+  }
+
+  function doLogout() {
+    document.getElementById('admin-panel').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('login-password').value = '';
+  }
+
+  // ── TABS ──
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', (i === 0 && tab === 'reviews') || (i === 1 && tab === 'deepdives'));
+    });
+    document.getElementById('tab-reviews').classList.toggle('active', tab === 'reviews');
+    document.getElementById('tab-deepdives').classList.toggle('active', tab === 'deepdives');
+  }
+
+  // ── AUTO SLUG ──
+  function autoSlug(prefix) {
+    const title = document.getElementById(prefix + '-title').value;
+    const slug = title.toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '-');
+    const slugField = document.getElementById(prefix + '-slug');
+    slugField.value = slug;
+    document.getElementById(prefix + '-slug-hint').textContent = slug ? `/${slug}` : '';
+  }
+
+  // ── TODAY DATE ──
+  function setTodayDate() {
+    const now = new Date();
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const formatted = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+    document.getElementById('r-date').value = formatted;
+    document.getElementById('d-date').value = formatted;
+  }
+
+  // ── TOOLBAR HELPERS ──
+  function insertTag(id, open, close) {
+    const ta = document.getElementById(id);
+    const start = ta.selectionStart;
+    const end   = ta.selectionEnd;
+    const selected = ta.value.substring(start, end);
+    const newText = open + selected + close;
+    ta.value = ta.value.substring(0, start) + newText + ta.value.substring(end);
+    ta.focus();
+    ta.selectionStart = start + open.length;
+    ta.selectionEnd   = start + open.length + selected.length;
+  }
+
+  function insertVerdict(id) {
+    const ta = document.getElementById(id);
+    const verdict = '\n<div class="verdict-box"><strong>Verdict</strong>Your verdict here.</div>';
+    ta.value += verdict;
+    ta.focus();
+  }
+
+  // ── PREVIEW ──
+  function togglePreview(prefix) {
+    const checked = document.getElementById(prefix + '-preview-toggle').checked;
+    const ta      = document.getElementById(prefix + '-body');
+    const preview = document.getElementById(prefix + '-body-preview');
+    if (checked) {
+      preview.innerHTML = ta.value || '<em style="color:#666">Nothing to preview yet.</em>';
+      preview.style.display = 'block';
+      ta.style.display = 'none';
+    } else {
+      preview.style.display = 'none';
+      ta.style.display = 'block';
+    }
+  }
+
+  // ── SUPABASE HELPERS ──
+  async function sbFetch(table, method, body, id) {
+    const url = id
+      ? `${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`
+      : `${SUPABASE_URL}/rest/v1/${table}`;
+
+    const res = await fetch(url, {
+      method,
+      headers: {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+
+    return res;
+  }
+
+  // ── SUBMIT REVIEW ──
+  async function submitReview() {
+    const btn    = document.getElementById('r-submit-btn');
+    const status = document.getElementById('r-status');
+
+    const payload = {
+      slug:      document.getElementById('r-slug').value.trim(),
+      title:     document.getElementById('r-title').value.trim(),
+      subtitle:  document.getElementById('r-subtitle').value.trim(),
+      tag:       'Review',
+      tag_style: document.getElementById('r-tagstyle').value,
+      image:     document.getElementById('r-image').value.trim(),
+      image_full: document.getElementById('r-imagefull').value.trim(),
+      date:      document.getElementById('r-date').value.trim(),
+      read_time: parseInt(document.getElementById('r-readtime').value) || null,
+      score:     document.getElementById('r-score').value,
+      body:      document.getElementById('r-body').value.trim()
+    };
+
+    if (!payload.slug || !payload.title || !payload.subtitle || !payload.body) {
+      showStatus('r-status', 'error', 'Please fill in all required fields (*).');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Publishing...';
+
+    try {
+      const res = await sbFetch('reviews', 'POST', payload);
+      if (res.ok) {
+        showStatus('r-status', 'success', '✓ Review published successfully!');
+        resetForm('r');
+        loadReviewsList();
+      } else {
+        const err = await res.json();
+        showStatus('r-status', 'error', err.message || 'Something went wrong.');
+      }
+    } catch (e) {
+      showStatus('r-status', 'error', 'Network error. Check your connection.');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Publish Review';
+  }
+
+  // ── SUBMIT DEEP DIVE ──
+  async function submitDive() {
+    const btn    = document.getElementById('d-submit-btn');
+    const status = document.getElementById('d-status');
+
+    const payload = {
+      slug:      document.getElementById('d-slug').value.trim(),
+      title:     document.getElementById('d-title').value.trim(),
+      subtitle:  document.getElementById('d-subtitle').value.trim(),
+      tag:       document.getElementById('d-tag').value,
+      tag_style: document.getElementById('d-tagstyle').value,
+      image:     document.getElementById('d-image').value.trim(),
+      image_full: document.getElementById('d-imagefull').value.trim(),
+      date:      document.getElementById('d-date').value.trim(),
+      read_time: parseInt(document.getElementById('d-readtime').value) || null,
+      body:      document.getElementById('d-body').value.trim()
+    };
+
+    if (!payload.slug || !payload.title || !payload.subtitle || !payload.body) {
+      showStatus('d-status', 'error', 'Please fill in all required fields (*).');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Publishing...';
+
+    try {
+      const res = await sbFetch('deepdives', 'POST', payload);
+      if (res.ok) {
+        showStatus('d-status', 'success', '✓ Deep Dive published successfully!');
+        resetForm('d');
+        loadDivesList();
+      } else {
+        const err = await res.json();
+        showStatus('d-status', 'error', err.message || 'Something went wrong.');
+      }
+    } catch (e) {
+      showStatus('d-status', 'error', 'Network error. Check your connection.');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Publish Deep Dive';
+  }
+
+  // ── LOAD LISTS ──
+  async function loadReviewsList() {
+    const list  = document.getElementById('r-list');
+    const count = document.getElementById('r-count');
+    list.innerHTML = '<div class="loading-list">Loading...</div>';
+
+    try {
+      const res  = await fetch(`${SUPABASE_URL}/rest/v1/reviews?select=id,slug,title,score,date,read_time&order=id.desc`, {
+        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
+      });
+      const data = await res.json();
+
+      count.textContent = `${data.length} review${data.length !== 1 ? 's' : ''}`;
+
+      if (!data.length) {
+        list.innerHTML = '<div class="empty-list">No reviews yet.</div>';
+        return;
+      }
+
+      list.innerHTML = data.map(r => `
+        <div class="entry-row">
+          <div class="entry-info">
+            <div class="entry-title">${r.title}</div>
+            <div class="entry-meta">${r.date || '—'} &middot; ${r.read_time || '?'} min &middot; /${r.slug}</div>
+          </div>
+          <span class="entry-score score-${r.score ? r.score.toLowerCase() : 'c'}">${r.score || '—'}</span>
+          <button class="delete-btn" onclick="confirmDelete('reviews', ${r.id}, '${r.title.replace(/'/g,"\\'")}')">Delete</button>
+        </div>
+      `).join('');
+    } catch (e) {
+      list.innerHTML = '<div class="empty-list">Failed to load. Check connection.</div>';
+    }
+  }
+
+  async function loadDivesList() {
+    const list  = document.getElementById('d-list');
+    const count = document.getElementById('d-count');
+    list.innerHTML = '<div class="loading-list">Loading...</div>';
+
+    try {
+      const res  = await fetch(`${SUPABASE_URL}/rest/v1/deepdives?select=id,slug,title,tag,date,read_time&order=id.desc`, {
+        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
+      });
+      const data = await res.json();
+
+      count.textContent = `${data.length} entr${data.length !== 1 ? 'ies' : 'y'}`;
+
+      if (!data.length) {
+        list.innerHTML = '<div class="empty-list">No deep dives yet.</div>';
+        return;
+      }
+
+      list.innerHTML = data.map(d => `
+        <div class="entry-row">
+          <div class="entry-info">
+            <div class="entry-title">${d.title}</div>
+            <div class="entry-meta">${d.tag} &middot; ${d.date || '—'} &middot; ${d.read_time || '?'} min &middot; /${d.slug}</div>
+          </div>
+          <button class="delete-btn" onclick="confirmDelete('deepdives', ${d.id}, '${d.title.replace(/'/g,"\\'")}')">Delete</button>
+        </div>
+      `).join('');
+    } catch (e) {
+      list.innerHTML = '<div class="empty-list">Failed to load. Check connection.</div>';
+    }
+  }
+
+  // ── DELETE ──
+  let pendingDelete = null;
+
+  function confirmDelete(table, id, title) {
+    pendingDelete = { table, id };
+    document.getElementById('confirm-msg').textContent = `"${title}" will be permanently deleted.`;
+    document.getElementById('confirm-overlay').style.display = 'flex';
+    document.getElementById('confirm-yes-btn').onclick = doDelete;
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirm-overlay').style.display = 'none';
+    pendingDelete = null;
+  }
+
+  async function doDelete() {
+    if (!pendingDelete) return;
+    const { table, id } = pendingDelete;
+    closeConfirm();
+
+    const res = await sbFetch(table, 'DELETE', null, id);
+    if (res.ok) {
+      if (table === 'reviews')   loadReviewsList();
+      if (table === 'deepdives') loadDivesList();
+    }
+  }
+
+  // ── HELPERS ──
+  function showStatus(id, type, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = 'status-msg ' + type;
+    setTimeout(() => el.className = 'status-msg', 4000);
+  }
+
+  function resetForm(prefix) {
+    const ids = prefix === 'r'
+      ? ['r-title','r-slug','r-subtitle','r-image','r-imagefull','r-body']
+      : ['d-title','d-slug','d-subtitle','d-image','d-imagefull','d-body'];
+    ids.forEach(id => document.getElementById(id).value = '');
+    document.getElementById(prefix + '-slug-hint').textContent = '';
+    // reset preview
+    const toggle = document.getElementById(prefix + '-preview-toggle');
+    if (toggle.checked) {
+      toggle.checked = false;
+      togglePreview(prefix);
+    }
+    setTodayDate();
+  }
+</script>
+</body>
+</html>

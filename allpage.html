@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SavePoint — A Personal Gaming Blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- =============================================
+     NAV
+     ============================================= -->
+<nav>
+  <a class="logo" onclick="showPage('home')">
+    <span class="logo-dot"></span>
+    SavePoint
+  </a>
+
+  <ul class="nav-links">
+    <li><a onclick="showPage('home'); scrollToSection('currently-playing')" id="nav-playing">Currently Playing</a></li>
+    <li><a onclick="showPage('home'); scrollToSection('deep-dives')" id="nav-dives">Deep Dives</a></li>
+    <li><a onclick="showPage('deepdives')" id="nav-deepdives">All Deep Dives</a></li>
+    <li><a onclick="showPage('reviews')" id="nav-reviews">Reviews</a></li>
+    <li><a onclick="showPage('about')" id="nav-about">About</a></li>
+  </ul>
+
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+    <div class="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+    Menu
+    <div class="dropdown-menu" id="dropdownMenu">
+      <a onclick="showPage('home'); scrollToSection('currently-playing')">Currently Playing</a>
+      <a onclick="showPage('home'); scrollToSection('deep-dives')">Deep Dives</a>
+      <a onclick="showPage('deepdives')">All Deep Dives</a>
+      <a onclick="showPage('reviews')">Reviews</a>
+      <a onclick="showPage('about')">About</a>
+    </div>
+  </button>
+</nav>
+
+
+<!-- =============================================
+     PAGE: HOME  (id must match showPage prefix: page-home)
+     ============================================= -->
+<div id="page-home" class="page active">
+
+  <section class="hero fade-1">
+    <div class="hero-tag">Gaming Blog</div>
+    <h1>What I'm playing,<br><em>and why it matters.</em></h1>
+    <p>Deep dives, current playthroughs, and honest takes on the games that stick with me.</p>
+  </section>
+
+  <section class="section fade-2">
+    <div class="section-label">— Featured</div>
+    <div class="featured-card" id="featured-card">
+        <div class="featured-body">
+        <p style="color:var(--muted); font-size:0.85rem;">Loading latest review...</p>
+        </div>
+    </div>
+  </section>
+
+  <section class="section fade-3" id="currently-playing">
+    <div class="section-label">— Currently Playing</div>
+    <div class="now-playing-grid">
+
+      <div class="now-card active">
+        <div class="now-card-img">
+          <img src="Pictures/7380b7765e42987b761a2a86a73b737a.jpg" alt="DotA 2" loading="lazy"/>
+          <div class="img-overlay"></div>
+          <span class="live-badge">&#9654; Playing</span>
+        </div>
+        <div class="now-card-body">
+          <span class="tag">MOBA</span>
+          <h3>DotA 2</h3>
+          <p>Grinding ranked games. The climb is real and teammates are always questionable.</p>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span class="post-meta">Progress</span>
+              <span class="post-meta">10%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:10%"></div></div>
+          </div>
+          <div class="post-meta" style="margin-top:0.75rem;">~310 hrs logged</div>
+        </div>
+      </div>
+
+      <div class="now-card">
+        <div class="now-card-img">
+          <img src="Pictures/23988405.jpg" alt="Where Winds Meet" loading="lazy"/>
+          <div class="img-overlay"></div>
+        </div>
+        <div class="now-card-body">
+          <span class="tag tag-dark">RPG</span>
+          <h3>Where Winds Meet</h3>
+          <p>Just started. Gorgeous wuxia setting — the movement system alone is worth the price.</p>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span class="post-meta">Progress</span>
+              <span class="post-meta">1%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:1%"></div></div>
+          </div>
+          <div class="post-meta" style="margin-top:0.75rem;">~1 hrs logged</div>
+        </div>
+      </div>
+
+      <div class="now-card">
+        <div class="now-card-img">
+          <img src="Pictures/1856622.jpg" alt="Prototype" loading="lazy"/>
+          <div class="img-overlay"></div>
+        </div>
+        <div class="now-card-body">
+          <span class="tag tag-dark">Action</span>
+          <h3>Prototype</h3>
+          <p>Reliving a childhood game. It's still as chaotic and satisfying as I remember.</p>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span class="post-meta">Progress</span>
+              <span class="post-meta">90%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+          </div>
+          <div class="post-meta" style="margin-top:0.75rem;">~19 hrs logged</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section fade-4" id="deep-dives">
+    <div class="section-label">— Deep Dives</div>
+    <!-- Populated by main.js after JSON loads (first 6 items) -->
+    <div class="post-grid" id="home-deepdives-grid"></div>
+    <div style="text-align:center; margin-top:2rem;">
+      <button class="view-all-btn" onclick="showPage('deepdives')">View All Deep Dives &rarr;</button>
+    </div>
+  </section>
+
+</div><!-- /page-home -->
+
+
+<!-- =============================================
+     PAGE: DEEP DIVES ARCHIVE  (id = page-deepdives)
+     ============================================= -->
+<div id="page-deepdives" class="page">
+
+  <div class="reviews-hero fade-1">
+    <div class="hero-tag">Deep Dives &amp; Essays</div>
+    <h1>Every piece,<br><em>archived.</em></h1>
+    <p>Long-form writing on game design, mechanics, narrative, and the things that keep me up at 2am.</p>
+  </div>
+
+  <section class="section fade-2">
+    <div class="section-label">— Filter by Category</div>
+    <div class="score-legend dive-filter-pills">
+      <span class="score-pill s active-filter" onclick="filterDives('all')" style="cursor:pointer;">All</span>
+      <span class="score-pill a" onclick="filterDives('Deep Dive')" style="cursor:pointer;">Deep Dive</span>
+      <span class="score-pill b" onclick="filterDives('Essay')" style="cursor:pointer;">Essay</span>
+    </div>
+    <!-- Populated by deepdives.js -->
+    <div class="review-list" id="dive-archive-list"></div>
+  </section>
+
+</div><!-- /page-deepdives -->
+
+
+<!-- =============================================
+     PAGE: REVIEWS  (id = page-reviews)
+     ============================================= -->
+<div id="page-reviews" class="page">
+
+  <div class="reviews-hero fade-1">
+    <div class="hero-tag">Game Reviews</div>
+    <h1>Scored.<br><em>Honestly.</em></h1>
+    <p>Every game I've played and rated. No sponsored content, no PR copies — just my honest take.</p>
+  </div>
+
+  <section class="section fade-2">
+    <div class="section-label">— Score Guide</div>
+    <div class="score-legend">
+      <span class="score-pill s">S &mdash; All-Timer</span>
+      <span class="score-pill a">A &mdash; Excellent</span>
+      <span class="score-pill b">B &mdash; Good</span>
+      <span class="score-pill c">C &mdash; Average</span>
+    </div>
+    <!-- Populated by reviews.js -->
+    <div class="review-list" id="reviews-list"></div>
+  </section>
+
+</div><!-- /page-reviews -->
+
+
+<!-- =============================================
+     PAGE: ABOUT  (id = page-about)
+     ============================================= -->
+<div id="page-about" class="page">
+
+  <div class="about-page fade-1">
+
+    <div class="about-header">
+      <div>
+        <div class="hero-tag" style="padding-top:2rem;">About the Blog</div>
+        <h1>Just a gamer<br>with <em>opinions.</em></h1>
+        <p style="margin-top:1rem;">SavePoint is a personal gaming blog. No ads, no sponsors, no review copies. Just me writing about games I love, hate, or can't stop thinking about at 2am.</p>
+        <p style="margin-top:0.75rem; color:var(--muted); font-size:0.88rem;">Started this in 2023 after realising I was writing 3-paragraph Steam reviews and feeling oddly unfulfilled. Turns out I just needed more space.</p>
+      </div>
+      <div class="about-avatar">
+        <div class="about-avatar-inner">&#127918;</div>
+      </div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-cell">
+        <h3>What I Write About</h3>
+        <p>Reviews, obviously — but I'm more interested in the <em>why</em> behind good (and bad) design. Deep dives into mechanics, essays on stories, and the occasional rant about games I was probably too harsh on the first time around.</p>
+      </div>
+      <div class="about-cell">
+        <h3>How I Rate Games</h3>
+        <p>S is all-timer. A is excellent and worth your time. B is good with caveats. C is average — not broken, just unremarkable. I try to never publish a review within a week of finishing — first impressions lie.</p>
+      </div>
+      <div class="about-cell">
+        <h3>Favourite Genres</h3>
+        <ul>
+          <li>Action RPGs (FromSouls especially)</li>
+          <li>Metroidvanias</li>
+          <li>MOBAs (send help, please)</li>
+          <li>Narrative adventure games</li>
+          <li>Whatever Disco Elysium is</li>
+        </ul>
+      </div>
+      <div class="about-cell">
+        <h3>My Setup</h3>
+        <ul>
+          <li>PC — custom build, RTX 4070</li>
+          <li>PS5 for exclusives</li>
+          <li>Steam Deck for commutes</li>
+          <li>1440p 165hz monitor</li>
+          <li>Way too many unfinished games</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="about-faves">
+      <div class="section-label">— All-Time Favourites</div>
+      <div class="fave-grid">
+        <div class="fave-card"><div class="fave-rank">#01</div><div class="fave-title">Disco Elysium</div><div class="fave-genre">RPG &middot; 2019</div></div>
+        <div class="fave-card"><div class="fave-rank">#02</div><div class="fave-title">Hollow Knight</div><div class="fave-genre">Metroidvania &middot; 2017</div></div>
+        <div class="fave-card"><div class="fave-rank">#03</div><div class="fave-title">Elden Ring</div><div class="fave-genre">Action RPG &middot; 2022</div></div>
+        <div class="fave-card"><div class="fave-rank">#04</div><div class="fave-title">Baldur's Gate 3</div><div class="fave-genre">RPG &middot; 2023</div></div>
+        <div class="fave-card"><div class="fave-rank">#05</div><div class="fave-title">DotA 2</div><div class="fave-genre">MOBA &middot; 2013</div></div>
+      </div>
+    </div>
+
+    <div class="about-contact" style="margin-top:3rem;">
+      <div>
+        <h3>Want to talk games?</h3>
+        <p>Recommendations, disagreements, corrections — always open to a conversation.</p>
+      </div>
+      <a href="mailto:your@email.com" class="contact-btn">Get in touch &rarr;</a>
+    </div>
+
+  </div>
+
+</div><!-- /page-about -->
+
+
+<!-- =============================================
+     ARTICLE MODAL
+     ============================================= -->
+<div id="article-modal" class="article-modal">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-panel">
+    <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+
+<!-- =============================================
+     SCROLL TO TOP BUTTON
+     ============================================= -->
+<button id="scroll-top-btn" class="scroll-top-btn" aria-label="Scroll to top" onclick="scrollToTop()">&#8593;</button>
+
+
+<!-- Footer -->
+<footer>
+  <span>&copy; 2025 SavePoint Blog</span>
+  <span>Built with passion &amp; too many late nights</span>
+</footer>
+
+<!-- JavaScript: articles.js must load first — it holds all the data -->
+<script src="articles.js"></script>
+<script src="reviews.js"></script>
+<script src="deepdives.js"></script>
+<script src="main.js"></script>
+
+</body>
+</html>
